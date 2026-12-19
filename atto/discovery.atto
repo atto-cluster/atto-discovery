@@ -1,0 +1,33 @@
+// atto-discovery: Atto contract fixture — NOT_EXECUTED.
+//
+// The org language policy (README.md) names Rust and Atto as the only
+// implementation and testing languages. tests/model.rs carries the Rust
+// contract model; this file mirrors the same rules in Atto. The Atto
+// backend for this repo has not been verified yet, so every case here is
+// NOT_EXECUTED until a backend lands and this file actually runs. Skipped
+// cases never count as passing.
+use namespace discovery;
+
+// Positive: a registration carries an expiry. Every entry expires;
+// liveness is proven by renewal, never assumed.
+pub fnc expires(int ttl, int now) -> bool {
+  return ttl > 0;
+}
+
+// Negative: a stale entry is evicted. An entry past its deadline is
+// removed, not kept on hope.
+pub fnc stale_evicted(int deadline, int now) -> bool {
+  return now >= deadline;
+}
+
+// Positive: renewal refreshes the deadline. A heartbeat extends the
+// entry's life; it does not create a second entry.
+pub fnc renewal_valid(int renews, int same_identity) -> bool {
+  return renews == 1 && same_identity == 1;
+}
+
+// Positive: a lookup is scoped. A discovery query resolves within its
+// scope; a cross-scope lookup finds nothing.
+pub fnc scoped_lookup(int same_scope) -> bool {
+  return same_scope == 1;
+}
